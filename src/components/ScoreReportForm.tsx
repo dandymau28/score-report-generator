@@ -1,6 +1,6 @@
 'use client';
 
-import { ScoreReportData, AssessmentLevel } from '@/types/ScoreReport';
+import { ScoreReportData, AssessmentLevel, JLPTLevel, isN3OrAbove } from '@/types/ScoreReport';
 
 interface ScoreReportFormProps {
   data: ScoreReportData;
@@ -22,6 +22,8 @@ const assessmentLevels: { value: AssessmentLevel; labelJp: string; labelEn: stri
   { value: 'fair', labelJp: '可', labelEn: 'Fair' },
   { value: 'lack', labelJp: '不可', labelEn: 'Lack' },
 ];
+
+const jlptLevels: JLPTLevel[] = ['N5', 'N4', 'N3', 'N2', 'N1'];
 
 export default function ScoreReportForm({ data, onChange }: ScoreReportFormProps) {
   const updateField = <K extends keyof ScoreReportData>(
@@ -57,11 +59,49 @@ export default function ScoreReportForm({ data, onChange }: ScoreReportFormProps
     });
   };
 
+  const handleJLPTLevelChange = (level: JLPTLevel) => {
+    onChange({
+      ...data,
+      jlptLevel: level,
+      className: `JLPT ${level} Preparation`,
+    });
+  };
+
+  const isN3Plus = isN3OrAbove(data.jlptLevel);
+
   return (
     <div className="bg-white p-6 rounded-lg shadow-md">
       <h2 className="text-xl font-bold mb-6 text-gray-800">Score Report Input</h2>
 
       <div className="space-y-4">
+        {/* JLPT Level Selection */}
+        <div className="mb-4">
+          <label className="block text-sm font-medium text-gray-700 mb-2">
+            JLPT Level
+          </label>
+          <div className="flex gap-2">
+            {jlptLevels.map((level) => (
+              <button
+                key={level}
+                type="button"
+                onClick={() => handleJLPTLevelChange(level)}
+                className={`px-4 py-2 rounded-md font-medium transition-all ${
+                  data.jlptLevel === level
+                    ? 'bg-blue-600 text-white'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                }`}
+              >
+                {level}
+              </button>
+            ))}
+          </div>
+          <p className="text-xs text-gray-500 mt-1">
+            {isN3Plus
+              ? 'N3/N2/N1: Final Test has 3 score columns'
+              : 'N5/N4: Final Test has 2 score columns'}
+          </p>
+        </div>
+
         {/* Basic Information */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
@@ -221,12 +261,12 @@ export default function ScoreReportForm({ data, onChange }: ScoreReportFormProps
           <h3 className="text-lg font-semibold text-gray-800 mb-3">
             Final Test Scores (最終試験)
           </h3>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className={`grid grid-cols-1 gap-4 ${isN3Plus ? 'md:grid-cols-4' : 'md:grid-cols-3'}`}>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Language Knowledge & Reading
+                {isN3Plus ? 'Language Knowledge' : 'Language Knowledge & Reading'}
                 <span className="block text-xs text-gray-500">
-                  言語知識（文字・語彙・文法）・読解
+                  {isN3Plus ? '言語知識（文字・語彙）' : '言語知識（文字・語彙・文法）・読解'}
                 </span>
               </label>
               <input
@@ -237,6 +277,24 @@ export default function ScoreReportForm({ data, onChange }: ScoreReportFormProps
                 placeholder="e.g., 70 / 100"
               />
             </div>
+
+            {isN3Plus && (
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Reading & Grammar
+                  <span className="block text-xs text-gray-500">
+                    読解・文法
+                  </span>
+                </label>
+                <input
+                  type="text"
+                  value={data.finalTestScores.readingGrammar}
+                  onChange={(e) => updateFinalScore('readingGrammar', e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  placeholder="e.g., 50 / 60"
+                />
+              </div>
+            )}
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">

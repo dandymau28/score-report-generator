@@ -1,7 +1,7 @@
 'use client';
 
 import { forwardRef } from 'react';
-import { ScoreReportData, AssessmentLevel } from '@/types/ScoreReport';
+import { ScoreReportData, AssessmentLevel, isN3OrAbove } from '@/types/ScoreReport';
 
 interface ScoreReportPreviewProps {
   data: ScoreReportData;
@@ -275,7 +275,7 @@ const ScoreReportPreview = forwardRef<HTMLDivElement, ScoreReportPreviewProps>(
           >
             <thead>
               <tr>
-                <th style={{ ...headerCellStyle, textAlign: 'left' }} colSpan={2}>
+                <th style={{ ...headerCellStyle, textAlign: 'left' }} colSpan={isN3OrAbove(data.jlptLevel) ? 3 : 2}>
                   <div>得点区分別得点</div>
                   <div style={{ fontSize: '0.75rem', fontWeight: 'normal' }}>
                     Scores by Scoring Section
@@ -288,34 +288,81 @@ const ScoreReportPreview = forwardRef<HTMLDivElement, ScoreReportPreviewProps>(
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td style={{ ...bodyCellStyle, width: '50%' }}>
-                  <div style={{ fontWeight: 'bold', fontSize: '0.75rem' }}>
-                    言語知識（文字・語彙・文法）・読解
-                  </div>
-                  <div style={{ fontSize: '0.75rem' }}>
-                    Language Knowledge (Vocabulary/Grammar)
-                  </div>
-                  <div style={{ fontSize: '0.75rem' }}>▪ Reading</div>
-                </td>
-                <td style={{ ...bodyCellStyle, width: '96px' }}>
-                  <div style={{ fontWeight: 'bold', fontSize: '0.75rem' }}>聴解</div>
-                  <div style={{ fontSize: '0.75rem' }}>Listening</div>
-                </td>
-                <td style={{ ...cellStyle, textAlign: 'center' }} rowSpan={2}>
-                  <span style={{ fontSize: '1.125rem', fontWeight: 'bold' }}>
-                    {data.finalTestScores.totalScore}
-                  </span>
-                </td>
-              </tr>
-              <tr>
-                <td style={{ ...cellStyle, textAlign: 'center', fontWeight: 'bold', padding: '8px' }}>
-                  {data.finalTestScores.languageKnowledge}
-                </td>
-                <td style={{ ...cellStyle, textAlign: 'center', fontWeight: 'bold', padding: '8px' }}>
-                  {data.finalTestScores.listening}
-                </td>
-              </tr>
+              {isN3OrAbove(data.jlptLevel) ? (
+                /* N3, N2, N1 Format - 3 columns */
+                <>
+                  <tr>
+                    <td style={bodyCellStyle}>
+                      <div style={{ fontWeight: 'bold', fontSize: '0.75rem' }}>
+                        言語知識（文字・語彙）
+                      </div>
+                      <div style={{ fontSize: '0.75rem' }}>
+                        Language Knowledge
+                      </div>
+                    </td>
+                    <td style={bodyCellStyle}>
+                      <div style={{ fontWeight: 'bold', fontSize: '0.75rem' }}>
+                        読解・文法
+                      </div>
+                      <div style={{ fontSize: '0.75rem' }}>
+                        Reading ・ Grammar
+                      </div>
+                    </td>
+                    <td style={bodyCellStyle}>
+                      <div style={{ fontWeight: 'bold', fontSize: '0.75rem' }}>聴解</div>
+                      <div style={{ fontSize: '0.75rem' }}>Listening</div>
+                    </td>
+                    <td style={{ ...cellStyle, textAlign: 'center' }} rowSpan={2}>
+                      <span style={{ fontSize: '1.125rem', fontWeight: 'bold' }}>
+                        {data.finalTestScores.totalScore}
+                      </span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style={{ ...cellStyle, textAlign: 'center', fontWeight: 'bold', padding: '8px' }}>
+                      {data.finalTestScores.languageKnowledge}
+                    </td>
+                    <td style={{ ...cellStyle, textAlign: 'center', fontWeight: 'bold', padding: '8px' }}>
+                      {data.finalTestScores.readingGrammar}
+                    </td>
+                    <td style={{ ...cellStyle, textAlign: 'center', fontWeight: 'bold', padding: '8px' }}>
+                      {data.finalTestScores.listening}
+                    </td>
+                  </tr>
+                </>
+              ) : (
+                /* N5, N4 Format - 2 columns */
+                <>
+                  <tr>
+                    <td style={{ ...bodyCellStyle, width: '50%' }}>
+                      <div style={{ fontWeight: 'bold', fontSize: '0.75rem' }}>
+                        言語知識（文字・語彙・文法）・読解
+                      </div>
+                      <div style={{ fontSize: '0.75rem' }}>
+                        Language Knowledge (Vocabulary/Grammar)
+                      </div>
+                      <div style={{ fontSize: '0.75rem' }}>▪ Reading</div>
+                    </td>
+                    <td style={{ ...bodyCellStyle, width: '96px' }}>
+                      <div style={{ fontWeight: 'bold', fontSize: '0.75rem' }}>聴解</div>
+                      <div style={{ fontSize: '0.75rem' }}>Listening</div>
+                    </td>
+                    <td style={{ ...cellStyle, textAlign: 'center' }} rowSpan={2}>
+                      <span style={{ fontSize: '1.125rem', fontWeight: 'bold' }}>
+                        {data.finalTestScores.totalScore}
+                      </span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style={{ ...cellStyle, textAlign: 'center', fontWeight: 'bold', padding: '8px' }}>
+                      {data.finalTestScores.languageKnowledge}
+                    </td>
+                    <td style={{ ...cellStyle, textAlign: 'center', fontWeight: 'bold', padding: '8px' }}>
+                      {data.finalTestScores.listening}
+                    </td>
+                  </tr>
+                </>
+              )}
             </tbody>
           </table>
         </div>
